@@ -1,0 +1,63 @@
+# All names are explicit and prefixed so this stack can never collide with
+# other compose projects on the same host.
+name: paiban-canvas
+
+services:
+  # Internal-only API. No host port is published — nginx is the sole入口.
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: paiban-canvas/server:local
+    container_name: paiban-canvas-server
+    restart: unless-stopped
+    # Reuse the existing local .env so JWT_SECRET stays identical (tokens
+    # issued by `npm run dev` keep working in Docker). Override CORS for the
+    # container's public origin below.
+    env_file:
+      - server/.env
+    environment:
+      PORT: 8787
+      # Same-origin requests from nginx never trigger CORS, but keep this
+      # overridable for direct-API debugging from a remote machine.
+      CORS_ORIGIN: ${PUBLIC_ORIGIN:-http://127.0.0.1:${HOST_PORT:-8790}}
+    volumes:
+      # SQLite (paiban-canvas.db*) + uploads/ both live under /app/data.
+      - paiban-canvas-data:/app/data
+    networks:
+      - paiban-canvas-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # The only published service. Binds to all interfaces by default so a fresh
+  # `docker compose up -d` is reachable from outside. It uses a dedicated high
+  # port (8790) that never collides with dify's 80/443 or other projects.
+  nginx:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    image: paiban-canvas/nginx:local
+    container_name: paiban-canvas-nginx
+    restart: unless-stopped
+    # Override HOST_BIND=127.0.0.1 if you want loopback-only (e.g. behind an
+    # existing reverse proxy on the same host).
+    ports:
+      - "${HOST_BIND:-0.0.0.0}:${HOST_PORT:-8790}:80"
+    depends_on:
+      server:
+        condition: service_healthy
+    networks:
+      - paiban-canvas-net
+
+networks:
+  paiban-canvas-net:
+    name: paiban-canvas-net
+    driver: bridge
+
+volumes:
+  paiban-canvas-data:
+    name: paiban-canvas-data

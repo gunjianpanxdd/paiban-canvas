@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/data
+**/.env
+**/.env.*
+**/*.log
+**/*.tsbuildinfo
+.oil-ui
+.workbuddy
+.DS_Store
+# NOTE: client/public images/fonts are build inputs — never exclude them.

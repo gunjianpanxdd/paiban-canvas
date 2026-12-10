@@ -1,0 +1,10 @@
+{
+  "name": "paiban-canvas",
+  "private": true,
+  "version": "0.1.0",
+  "description": "拍板 - 摊开参考，定下方向",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node dev.mjs"
+  }
+}

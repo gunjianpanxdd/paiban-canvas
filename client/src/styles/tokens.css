@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Design tokens — the ONLY source of visual truth.
+   Source: infinite-canvas-moodboard/DESIGN.md + prompt.zh-CN.md,
+           social-media-content-calendar/DESIGN.md + prompt.zh-CN.md.
+   NO generative style skill. No new palette. Tokens only.
+   ========================================================================== */
+
+:root {
+  /* --- Fonts. The three imported families are Latin-only; Chinese must fall
+         back to a CJK face or every "display" headline renders in system sans
+         with the wrong weight. Declare the fallback explicitly (oil-ui: use
+         the product's real language to judge glyphs and weight). --- */
+  --font-display: 'Bricolage Grotesque Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-ui: 'Instrument Sans Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  /* --- Surface A: canvas (the workbench) --- */
+  --mat: #0A5C4B;
+  --mat-deep: #074537;
+  --dot-minor: #2F8B75;
+  --dot-major: #7CCDB5;
+  /* Ink used ON the canvas (titles, lines). Swaps when the mat is light. */
+  --canvas-ink: #FFF8E8;
+
+  /* --- Surface B: application pages (paper forms on the desk) ---
+         Card is warm white, not cold #fff: it shares the paper's temperature
+         so dialogs/cards never read as white patches pasted on the warm desk. */
+  --paper: #FFF8E8;
+  --card: #FFFDF7;
+  /* Dialogs are a warm paper sheet laid on the desk — deeper than --card so
+     they never read as a white patch pasted on the warm #FFF8E8 workspace. */
+  --dialog: #FBF1DC;
+  --dialog-field: #FFFAEE;
+  --rule: #DADBE5;
+
+  /* --- Shared ink (same on both surfaces) --- */
+  --ink: #10231E;
+  --ink-soft: #4A5C55;
+
+  /* --- Accent: the single action color everywhere --- */
+  --vermilion: #FF4A1C;
+
+  /* --- Sticky-note colors -> status/category colors everywhere --- */
+  --marigold: #FFC21F;
+  --bubblegum: #FF9CC7;
+  --sky: #86D2FF;
+
+  /* --- Tag dot semantics (canvas tags -> app status colors) --- */
+  --tag-texture: var(--marigold);
+  --tag-light: var(--sky);
+  --tag-objects: var(--vermilion);
+  --tag-pattern: var(--bubblegum);
+  --tag-color: var(--paper);
+
+  /* --- Type scale (audit Stage 1.1): UI text only. World text on the canvas
+         (64/46/28px board titles) is display art, exempt from this ladder. --- */
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-18: 18px;
+  --fs-20: 20px;
+  --fs-21: 21px;
+  --fs-22: 22px;
+  --fs-28: 28px;
+  --fs-30: 30px;
+  --fs-42: 42px;
+
+  /* --- Semantic type roles (Stage 1.1): same title, same role everywhere --- */
+  --text-title-lg: 800 var(--fs-21, 21px)/1.4 var(--font-display);
+  --text-title-md: 700 var(--fs-17)/1.3 var(--font-display);
+  --text-title-sm: 700 var(--fs-14)/1.4 var(--font-display);
+  --text-body: 400 var(--fs-13)/1.7 var(--font-ui);
+  --text-label: 600 var(--fs-12)/1.4 var(--font-ui);
+
+  /* --- Status chip text colors (Stage 1.2): sticky-note semantics. The chip
+         background stays translucent; only the readable text color varies. --- */
+  --on-pro: #8A6400;   /* marigold wash  */
+  --on-bad: #C23410;   /* vermilion wash */
+  --on-info: #23527C;  /* sky wash       */
+  --on-ok: var(--mat); /* green wash     */
+
+  /* --- Spacing: 8px base, canvas panels 14px inset / 16px from edge --- */
+  --u: 8px;
+  --panel-pad: 14px;
+  --edge: 16px;
+
+  /* --- Radii: paper is nearly square, panels soft, buttons between --- */
+  --r-paper: 3px;
+  --r-note: 2px;
+  --r-panel: 14px;
+  --r-btn: 9px;
+  --r-pill: 999px;
+
+  /* --- Shadows: the physical paper metaphor --- */
+  --shadow-paper: 0 1px 1px rgba(16,35,30,.35), 0 6px 12px rgba(16,35,30,.28), 0 18px 32px rgba(16,35,30,.18);
+  --shadow-lift: 0 4px 6px rgba(16,35,30,.3), 0 18px 32px rgba(16,35,30,.35), 0 44px 70px rgba(16,35,30,.35);
+
+  /* --- Line weight: lucide icons, single geometry --- */
+  --icon-stroke: 1.75;
+
+  /* --- Motion: GSAP power2.inOut camera, power3.inOut cluster --- */
+  --ease: cubic-bezier(0.45, 0, 0.55, 1);
+  --dur-micro: 150ms;
+  --dur-drawer: 240ms;
+  --dur-camera: 600ms;
+  --dur-cluster: 850ms;
+
+  color-scheme: light;
+}
+
+/* --- Global reset: full viewport canvas, no page scroll --- */
+* { box-sizing: border-box; }
+html, body, #root {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--mat);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+
+/* --- Reduced motion: no inertia/throw/spring/stagger; instant camera/cluster --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- Mat themes: swappable canvas backdrops. Each packs the full surface-A
+       set; --canvas-ink keeps titles/lines readable on light mats. --- */
+.mat-green  { --mat: #0A5C4B; --mat-deep: #074537; --dot-minor: #2F8B75; --dot-major: #7CCDB5; --canvas-ink: #FFF8E8; }
+.mat-indigo { --mat: #1E3A5F; --mat-deep: #142944; --dot-minor: #3D5C8C; --dot-major: #8FB4E0; --canvas-ink: #FFF8E8; }
+.mat-char   { --mat: #232824; --mat-deep: #171B18; --dot-minor: #3E453F; --dot-major: #6E7A70; --canvas-ink: #FFF8E8; }
+.mat-clay   { --mat: #6B4426; --mat-deep: #523419; --dot-minor: #8A6440; --dot-major: #D0A878; --canvas-ink: #FFF8E8; }
+.mat-paper  { --mat: #F2EDE0; --mat-deep: #E3DCCB; --dot-minor: #C9C1AC; --dot-major: #A8A089; --canvas-ink: #10231E; }

@@ -1,0 +1,559 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Shared primitives. Every page uses these classes; no per-page style systems.
+   ========================================================================== */
+
+.panel {
+  background: var(--paper);
+  border-radius: var(--r-panel);
+  padding: var(--panel-pad);
+  box-shadow: var(--shadow-paper);
+}
+
+.paper-card {
+  background: var(--card);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-paper);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-btn);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform var(--dur-micro) var(--ease), background var(--dur-micro) var(--ease), box-shadow var(--dur-micro) var(--ease);
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: .48; cursor: not-allowed; }
+.btn-primary { background: var(--vermilion); color: var(--ink); }
+.btn-primary:hover:not(:disabled) { background: #E8410F; }
+.btn-secondary { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.25px rgba(16,35,30,.8); }
+.btn-secondary:hover:not(:disabled) { background: rgba(16,35,30,.05); }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover:not(:disabled) { background: rgba(16,35,30,.07); }
+/* Icon-only buttons stay square so a row of tools reads as one control.
+   The status trigger has an aria-label too but DOES show text — exclude it,
+   otherwise the 34px width shrinks its colour dot outside the button. */
+.btn-ghost.btn-sm[aria-label]:not(.btn-status), .btn-secondary.btn-sm[aria-label]:not(.btn-status) { width: 34px; padding: 0; }
+.btn-sm { height: 36px; padding: 0 12px; font-size: var(--fs-13); }
+/* Loading spinner occupies exactly the icon box: button width never jumps. */
+.btn-spinner {
+  width: 16px; height: 16px; flex: 0 0 16px;
+  border: 2px solid rgba(16,35,30,.25); border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: btn-spin 700ms linear infinite;
+}
+.btn-sm .btn-spinner { width: 14px; height: 14px; flex-basis: 14px; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+.toolbar-rule { width: 1px; height: 22px; margin: 0 2px; background: rgba(16,35,30,.16); }
+
+/* --- Popover menu (toolbar dropdowns). One primitive, reused everywhere:
+       paper surface, lift shadow, 150ms pop-in, quiet rows + strong selected. --- */
+.pop-menu {
+  background: var(--paper);
+  border: 1px solid rgba(16,35,30,.14);
+  border-radius: var(--r-btn);
+  box-shadow: var(--shadow-lift);
+  padding: 6px;
+  min-width: 148px;
+  display: grid;
+  gap: 2px;
+  animation: pop-in var(--dur-micro) var(--ease);
+  transform-origin: top right;
+}
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.pop-head {
+  font-size: var(--fs-11); font-weight: 600; color: var(--ink-soft);
+  padding: 2px 10px 4px; letter-spacing: .04em;
+}
+.pop-item {
+  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px;
+  border: 0; border-radius: var(--r-paper); background: transparent; color: var(--ink);
+  font-family: var(--font-ui); font-size: var(--fs-13); cursor: pointer;
+  justify-content: flex-start; text-align: left; white-space: nowrap;
+  transition: background var(--dur-micro) var(--ease);
+}
+.pop-item:hover:not(:disabled) { background: rgba(16,35,30,.07); }
+.pop-item[aria-selected='true'] { background: rgba(16,35,30,.07); font-weight: 700; }
+.pop-item .pop-check { margin-left: auto; opacity: 0; }
+.pop-item[aria-selected='true'] .pop-check { opacity: 1; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgba(255,248,232,.14);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  transition: background var(--dur-micro) var(--ease);
+}
+.chip:hover { background: rgba(255,248,232,.26); }
+.chip[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+.chip-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+
+/* Tabs (audit Stage 2.6): a real tab variant, not .btn dressed up. */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
+.tab {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  padding: 10px 14px; margin-bottom: -1px;
+  font-family: var(--font-ui); font-size: var(--fs-14); font-weight: 500; color: var(--ink-soft);
+  border-bottom: 2px solid transparent;
+  transition: color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease);
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected='true'] { color: var(--vermilion); border-bottom-color: var(--vermilion); font-weight: 700; }
+
+/* Chips sitting on the Paper tag-bar panel: default chip text is Paper
+   (for the green mat), here it must be Ink to be visible at all. */
+.chip-onpaper { background: rgba(16,35,30,.06); color: var(--ink); }
+.chip-onpaper:hover { background: rgba(16,35,30,.12); }
+.chip-onpaper[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+
+.mono { font-family: var(--font-mono); }
+.display { font-family: var(--font-display); }
+/* Line label badge: absolutely positioned inside the 1px-wide world container,
+   so auto width collapses to min-content (one char per line, a tall vertical
+   strip over the frames). Force shrink-free sizing. */
+.line-label { width: max-content; white-space: nowrap; }
+/* Audit Stage 3.1: the old `.index-desktop .mono { font-size:12px !important }`
+   blanket override is gone — every mono element in the index panel now sets
+   its own var(--fs-12) at the source. */
+
+.field-label {
+  display: block;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+.field {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-btn);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--dur-micro) var(--ease);
+}
+.field:focus { border-color: var(--vermilion); }
+.field[aria-invalid='true'] { border-color: var(--vermilion); }
+/* Native <select> reads as a white OS patch on the warm paper surface. Every
+   dropdown uses the Select primitive: a .field-shaped trigger + .pop-menu. */
+.select-trigger {
+  width: 100%; height: 44px; padding: 0 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1.5px solid var(--ink); border-radius: var(--r-btn);
+  background: var(--dialog-field, var(--card)); color: var(--ink);
+  font-family: var(--font-ui); font-size: 14px; text-align: left;
+  outline: none; transition: border-color var(--dur-micro) var(--ease);
+}
+.select-trigger:hover:not(:disabled) { border-color: var(--ink-soft); }
+.select-trigger:disabled { opacity: .48; cursor: not-allowed; }
+.select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-caret { flex: 0 0 auto; opacity: .6; transition: transform var(--dur-micro) var(--ease); }
+.select-menu { top: calc(100% + 5px); left: 0; right: 0; transform-origin: top left; z-index: 82; }
+.field-hint { font-size: var(--fs-12); color: var(--ink-soft); margin-top: 5px; }
+.field-error { font-size: var(--fs-12); color: var(--vermilion); margin-top: 5px; }
+
+/* Input variants (audit Stage 2.1): exactly three field shapes exist.
+   .field-compact — inline list-row editing (26–28px, quiet border).
+   .field-plain   — borderless in-place text (canvas board title). */
+.field-compact {
+  height: 28px; padding: 0 6px; min-width: 0;
+  border: 1px solid rgba(16,35,30,.16); border-radius: var(--r-paper);
+  background: var(--card); color: var(--ink);
+  font-family: var(--font-ui); font-size: var(--fs-12); outline: none;
+}
+.field-compact:focus { border-color: var(--vermilion); }
+.field-plain {
+  border: 0; background: transparent; outline: none;
+  font-family: var(--font-ui); font-size: var(--fs-13); color: var(--ink);
+}
+.field-plain:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; border-radius: var(--r-paper); }
+
+/* --- Visitor feedback: bubbles pinned to pieces (world coords) + one small
+       switch in the index panel. Paper pill, vermilion dot — one accent. --- */
+.feedback-bubble {
+  position: absolute; z-index: 999; display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 9px; border: 1.5px solid var(--ink); border-radius: var(--r-pill);
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow-paper);
+  font-family: var(--font-ui); font-size: 13px; font-weight: 700; cursor: pointer;
+  transform-origin: top right;
+}
+.feedback-bubble .mono { font-size: 11px; }
+.feedback-bubble-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--vermilion); flex: 0 0 7px; }
+.feedback-tab-count {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: var(--r-pill); background: var(--vermilion); color: var(--paper); font-size: 10px;
+}
+/* Index panel: feedback is one switch, never a list. The list lives in the
+   bubble dialog, opened from the piece itself. */
+.feedback-switch-row {
+  display: flex; align-items: center; gap: 8px;
+  border-top: 1px solid rgba(16,35,30,.12); margin-top: 13px; padding-top: 12px;
+}
+.feedback-switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); font-weight: 700; }
+.feedback-switch-mode { margin-left: auto; font-size: var(--fs-11); color: var(--ink-soft); white-space: nowrap; }
+.switch {
+  position: relative; flex: 0 0 34px; width: 34px; height: 20px; padding: 0;
+  border: 1.5px solid var(--ink); border-radius: var(--r-pill);
+  background: var(--bg-subtle); cursor: pointer;
+  transition: background var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease);
+}
+.switch.is-on { background: var(--mat); border-color: var(--mat); }
+.switch-thumb {
+  position: absolute; top: 2px; left: 2px; width: 13px; height: 13px;
+  border-radius: 50%; background: var(--paper); box-shadow: 0 1px 2px rgba(16,35,30,.25);
+  transition: transform var(--dur-micro) var(--ease);
+}
+.switch.is-on .switch-thumb { transform: translateX(14px); }
+.switch:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+.feedback-pop-item { border: 1px solid var(--rule); border-radius: 8px; padding: 11px 13px; background: var(--dialog-field); }
+.feedback-pop-unread { font-size: var(--fs-11); font-weight: 700; color: var(--vermilion); }
+
+/* --- App surface B: paper desk, white cards --- */
+.app-shell {
+  height: 100dvh;
+  overflow: auto;
+  background: var(--paper);
+}
+.app-topbar {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.app-container { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+
+/* Topbar page title: display face, one size everywhere (Account/Admin/…). */
+.app-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-18);
+  letter-spacing: .2px;
+}
+
+/* Side nav (Account/Admin): one nav control, aria-current marks the view. */
+.app-nav { display: grid; gap: 4px; align-content: start; }
+.app-nav .nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--dur-micro) var(--ease);
+}
+.app-nav .nav-item:hover { background: rgba(16,35,30,.05); }
+.app-nav .nav-item[aria-current='true'] { background: rgba(16,35,30,.08); font-weight: 700; }
+
+/* Status chips: sticky-note colors as states (spec: tags -> status).
+   Text color comes from the --on-* roles (audit Stage 1.2). */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status-neutral { background: rgba(16,35,30,.07); color: var(--ink-soft); }
+.status-pro     { background: rgba(255,194,31,.2); color: var(--on-pro); }
+.status-ok      { background: rgba(10,92,75,.12); color: var(--on-ok); }
+.status-bad     { background: rgba(255,74,28,.14); color: var(--on-bad); }
+.status-info    { background: rgba(134,210,255,.22); color: var(--on-info); }
+
+/* --- Toast: copies the canvas "Copied #17305E" behavior --- */
+.toast-host {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  pointer-events: none;
+}
+.toast {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--r-btn);
+  padding: 9px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  box-shadow: var(--shadow-paper);
+  animation: toast-in 180ms var(--ease);
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* --- Modal / Drawer --- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16,35,30,.42);
+  backdrop-filter: blur(3px);
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  animation: overlay-in 150ms var(--ease);
+}
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: var(--dialog);
+  border: 1px solid var(--ink);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-lift);
+  width: min(460px, 100%);
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modal-in 200ms var(--ease);
+}
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+/* Fields sit INSIDE the warm dialog sheet: keep them warm too, otherwise a
+   near-white input reads as a white patch pasted on the paper. */
+.modal .field, .drawer .field, .modal .field-compact, .drawer .field-compact,
+.modal select, .drawer select { background: var(--dialog-field); }
+.modal-wide { width: min(680px, 100%); }
+/* Fixed-height dialogs never jump when their content swaps. */
+.modal-fixed .dialog-body { height: 420px; overflow: auto; }
+.share-pane { display: grid; align-content: start; }
+.overlay-bare { background: rgba(16,35,30,.5); z-index: 155; }
+.dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid var(--rule);
+  flex: 0 0 auto;
+}
+.dialog-head-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dialog-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.dialog-head h2 { font-family: var(--font-display); font-size: var(--fs-20); font-weight: 800; margin: 0; line-height: 1.3; letter-spacing: -.01em; }
+.dialog-subtitle { margin: 2px 0 0; font-size: var(--fs-12); line-height: 1.6; color: var(--ink-soft); }
+.dialog-close { flex: 0 0 auto; }
+.dialog-body { padding: 18px 22px 22px; overflow: auto; min-height: 0; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--rule); }
+
+/* --- Ask dialog: one rhythm for confirms and notices --- */
+.ask-dialog { display: flex; align-items: flex-start; gap: 13px; }
+.ask-badge {
+  width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center;
+  border-radius: var(--r-btn); background: rgba(16,35,30,.06); color: var(--ink-soft);
+}
+.ask-dialog.is-danger .ask-badge { background: rgba(255,74,28,.12); color: var(--vermilion); }
+.ask-message { margin: 0; font-size: var(--fs-13); line-height: 1.7; color: var(--ink); }
+
+/* --- Dropzone: drag / click image upload with preview --- */
+.dropzone-wrap { display: grid; gap: 7px; }
+.dropzone {
+  display: flex; align-items: center; gap: 14px;
+  min-height: 92px; padding: 14px 16px; cursor: pointer;
+  border: 1.5px dashed var(--ink); border-radius: var(--r-btn);
+  background: var(--paper);
+  transition: background var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease), box-shadow var(--dur-micro) var(--ease);
+}
+.dropzone:hover, .dropzone:focus-visible { background: var(--bg-subtle); }
+.dropzone.is-over { background: var(--butter-soft, rgba(255,194,31,.18)); border-color: var(--vermilion); box-shadow: inset 0 0 0 2px var(--vermilion); }
+.dropzone-icon {
+  width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
+  border-radius: var(--r-btn); background: var(--ink); color: var(--paper);
+}
+.dropzone-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dropzone-copy strong { font-size: var(--fs-13); font-weight: 700; }
+.dropzone-copy span { font-size: var(--fs-11); color: var(--ink-soft); }
+.dropzone.has-file { min-height: 84px; }
+.dropzone-preview { width: 62px; height: 58px; flex: 0 0 62px; object-fit: cover; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg-subtle); }
+.dropzone-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.dropzone-info strong { font-size: var(--fs-13); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropzone-info span { font-size: var(--fs-11); color: var(--ink-soft); }
+.dropzone-remove {
+  flex: 0 0 26px; width: 26px; height: 26px; display: grid; place-items: center;
+  border: 1px solid var(--rule); border-radius: 50%; background: var(--dialog-field); color: var(--ink-soft); cursor: pointer;
+}
+.dropzone-remove:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.dropzone-error { margin: 0; font-size: var(--fs-11); color: var(--vermilion); }
+
+/* --- New board form: one column, even rhythm --- */
+.create-board-form { display: grid; gap: 16px; }
+
+.share-pane{min-height:0}
+/* --- Share dialog: one poster as the hero, one link path beside it.
+       Both exits are always visible — no tab hiding half the job. --- */
+.share-dialog { width: min(760px, 100%); }
+.share-desk { display: grid; grid-template-columns: 292px minmax(0, 1fr); gap: 24px; align-items: start; }
+.share-desk-poster { display: grid; gap: 12px; align-content: start; }
+.share-poster-stage {
+  display: grid; place-items: center; min-height: 300px; padding: 12px;
+  border: 1px solid var(--rule); border-radius: var(--r-btn);
+  background: var(--dialog-field); box-shadow: var(--shadow-paper);
+}
+.share-desk .share-poster { width: 100%; max-height: 396px; border: 0; box-shadow: none; }
+.share-desk .share-poster-placeholder { width: 100%; min-height: 372px; border: 0; background: transparent; }
+.share-desk-link { display: grid; gap: 10px; align-content: start; padding-top: 2px; }
+.share-desk-label { font-family: var(--font-display); font-size: var(--fs-16); font-weight: 800; }
+.share-desk-copy { width: 100%; height: 176px; padding-top: 10px; resize: none; font-size: var(--fs-12); line-height: 1.7; }
+.share-desk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.share-desk-actions .btn { flex: 1 1 auto; }
+.share-desk-hint { margin: 2px 0 0; font-size: var(--fs-12); color: var(--ink-soft); }
+
+.share-poster-wrap{display:flex;justify-content:center;padding:4px 0 14px}
+.share-poster{width:min(280px,100%);height:auto;max-height:52dvh;object-fit:contain;border:1px solid var(--rule);border-radius:var(--r-btn);box-shadow:var(--shadow-paper)}
+.share-poster-placeholder{width:min(280px,100%);min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1.5px dashed var(--rule);border-radius:var(--r-btn);background:var(--bg-subtle);color:var(--ink-soft);font-size:var(--fs-12)}
+.share-pane-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.share-pane-actions .btn{min-width:158px;height:44px}
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100dvh;
+  width: min(420px, 100%);
+  background: var(--dialog);
+  box-shadow: var(--shadow-lift);
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: drawer-in var(--dur-drawer) var(--ease);
+}
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+@media (max-width: 767px) {
+  .overlay { align-items: end; padding: 0; }
+  .modal { width: 100%; max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0; animation: sheet-in var(--dur-drawer) var(--ease); }
+  .modal-wide { width: 100%; }
+  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+}
+
+/* --- Canvas panel responsiveness (spec: 768px breakpoint) --- */
+.index-desktop { display: block; }
+.index-mobile { display: none; }
+@media (max-width: 767px) {
+  .index-desktop { display: none; }
+  .index-mobile { display: flex; }
+}
+
+/* --- Table (Admin) --- */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-13); }
+.table th { text-align: left; padding: 10px 12px; color: var(--ink-soft); font-weight: 600; border-bottom: 1px solid var(--rule); }
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+.table tr:hover td { background: rgba(16,35,30,.035); }
+
+/* --- Metric card (Admin / Insights share the same primitive) --- */
+.metric {
+  background: var(--card);
+  border-radius: var(--r-panel);
+  padding: 16px;
+  box-shadow: var(--shadow-paper);
+}
+.metric-label { font-size: var(--fs-12); color: var(--ink-soft); font-weight: 600; }
+.metric-value { font-family: var(--font-mono); font-size: var(--fs-28); font-weight: 500; margin-top: 6px; }
+
+/* --- Canvas panel responsiveness (spec: 768px breakpoint) --- */
+.index-desktop { display: block; }
+.index-mobile { display: none; }
+@media (max-width: 767px) {
+  .index-desktop { display: none; }
+  .index-mobile { display: flex; }
+}
+
+/* --- Workspace entry (Board → 工作台): a standalone paper chip pinned ABOVE
+       the index panel — its own control, never a row inside the panel. --- */
+.workspace-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid rgba(16,35,30,.2);
+  border-radius: var(--r-btn);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(16,35,30,.18);
+  transition: background var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease);
+}
+.workspace-entry:hover { background: rgba(16,35,30,.08); border-color: rgba(16,35,30,.45); }
+.workspace-entry > svg:first-child { width: 14px; height: 14px; }
+.workspace-entry > svg:last-child { width: 12px; height: 12px; opacity: .5; }
+/* Collapsed rail: the workspace entry becomes a complete square icon button —
+   hide the label + trailing arrow instead of clipping them into a half glyph. */
+.workspace-rail.is-collapsed .workspace-entry {
+  width: 44px; height: 44px; padding: 0; gap: 0;
+  justify-content: center; font-size: 0;
+  border-radius: var(--r-btn);
+}
+.workspace-rail.is-collapsed .workspace-entry > svg:first-child { width: 18px; height: 18px; }
+.workspace-rail.is-collapsed .workspace-entry > svg:last-child { display: none; }
+
+/* --- Auth split card: stacks on mobile without inline !important hacks --- */
+@media (max-width: 767px) {
+  .auth-split { grid-template-columns: 1fr; }
+}
+
+/* Board section rows: operations surface only on intent. The static list
+   reads as five clean labels instead of a table with a permanent action
+   column; hover/keyboard focus reveals the controls in place (no reflow).
+   Touch devices have no hover, so they keep the controls always visible. */
+.board-row-actions {
+  display: flex; align-items: center; gap: 2px;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease);
+}
+.board-row:hover .board-row-actions,
+.board-row:focus-within .board-row-actions { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .board-row-actions { opacity: 1; pointer-events: auto; } }
